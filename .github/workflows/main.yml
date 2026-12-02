@@ -1,0 +1,39 @@
+
+name: Build TIJAM Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract TIJAM project
+        run: |
+          unzip -q tijam_flutter_v1_2.zip -d extracted
+
+      - name: Get dependencies
+        working-directory: extracted/tijam_flutter_starter
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: extracted/tijam_flutter_starter
+        run: flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIJAM-APK
+          path: extracted/tijam_flutter_starter/build/app/outputs/flutter-apk/app-release.apk
